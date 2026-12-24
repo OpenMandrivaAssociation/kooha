@@ -2,37 +2,43 @@
 %define oname Kooha
 
 Name:           kooha
-Version:        2.3.1
+Version:        2.3.2
 Release:        1
 Summary:        Elegantly record your screen
 Group:          Video
 
-License:        GPLv3+
+License:        GPL-3.0-or-later
 URL:            https://github.com/SeaDve/%{oname}
 Source0:        https://github.com/SeaDve/Kooha/archive/v%{version}/%{name}-%{version}.tar.gz
-Source1:        kooha-vendored-sources.tar.xz
-
+Source1:        %{name}-%{version}-vendor.tar.xz
+###	Generating Source1 archive
+# from within source tree
+# cargo vendor;tar -cJvf kooha-VERSION-vendor.tar.xz vendor
+# place vendor archive alongside spec file and Source1
 
 BuildSystem: meson
-BuildRequires: appstream
-BuildRequires: rust-packaging
-BuildRequires: x264
+
+BuildRequires: pkgconfig(glib-2.0) >= 2.80
+BuildRequires: pkgconfig(gio-2.0) >= 2.80
 BuildRequires: pkgconfig(gstreamer-1.0)
 BuildRequires: pkgconfig(gstreamer-plugins-base-1.0)
-BuildRequires: gstreamer1.0-plugins-ugly
-BuildRequires: gstreamer1.0-plugins-bad
-BuildRequires: pkgconfig(glib-2.0)
-BuildRequires: pkgconfig(gtk4)
-BuildRequires: libadwaita-common
-BuildRequires: pkgconfig(libadwaita-1)
+BuildRequires: pkgconfig(gtk4) >= 4.15.3
+BuildRequires: pkgconfig(libadwaita-1) >= 1.6
+BuildRequires: appstream
 BuildRequires: gettext
+BuildRequires: rust-packaging
 
 Requires: pipewire
 Requires: gstreamer1.0-pipewire
 Requires: xdg-desktop-portal
+Requires: gstreamer1.0-pulse
 Requires: gstreamer1.0-audiosink
 Requires: gstreamer1.0-audiosrc
-Requires: gstreamer1.0-pulse
+Requires: gstreamer1.0-plugins-base
+Requires: gstreamer1.0-plugins-good
+Requires: gstreamer1.0-plugins-ugly
+Recommends: gstreamer1.0-plugins-bad
+Recommends: gstreamer1.0-libav
 
 %description
 Kooha is a simple screen recorder with a minimal interface.
@@ -40,17 +46,8 @@ Kooha is a simple screen recorder with a minimal interface.
 %prep
 %autosetup -n %{oname}-%{version} -p 1 -a 1
 %cargo_prep -v vendor
-# cat >>.cargo/config.toml <<EOF
-#
-# [source.crates-io]
-# replace-with = "vendored-sources"
-#
-# [source.vendored-sources]
-# directory = "vendor"
-# EOF
 
-%install
-%meson_install
+%install -a
 %find_lang %{name}
 
 %post
